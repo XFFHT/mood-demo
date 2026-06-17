@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>心情便签墙 Mood Board</title>
+  <style>
+    :root {
+      --bg: #f6fbf8;
+      --surface: #ffffff;
+      --surface-soft: #edf6f2;
+      --surface-strong: #e4f4ec;
+      --text: #18241f;
+      --muted: #62736b;
+      --border: #d7e6df;
+      --primary: #2f9d76;
+      --primary-dark: #22795d;
+      --danger: #c8484a;
+      --shadow: 0 18px 44px rgba(36, 78, 63, 0.1);
+      --happy: #fff1ac;
+      --sad: #d7ecff;
+      --angry: #ffd6d0;
+      --calm: #d9f3e5;
+      --happy-line: #f0c64b;
+      --sad-line: #7db8e8;
+      --angry-line: #eb8d80;
+      --calm-line: #7dcc9e;
+    }
+
+    body.dark {
+      --bg: #111914;
+      --surface: #1b261f;
+      --surface-soft: #24332a;
+      --surface-strong: #263b31;
+      --text: #f4fbf7;
+      --muted: #aec1b7;
+      --border: #33483c;
+      --primary: #78d2ad;
+      --primary-dark: #9ee5c8;
+      --danger: #ff8a8c;
+      --shadow: 0 18px 44px rgba(0, 0, 0, 0.26);
+      --happy: #52461a;
+      --sad: #18384f;
+      --angry: #552621;
+      --calm: #1d4733;
+      --happy-line: #d7b34c;
+      --sad-line: #72a9d9;
+      --angry-line: #df8276;
+      --calm-line: #70c093;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 48px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-strong);
+      font-size: 26px;
+      flex: 0 0 auto;
+    }
+
+    .title-group h1 {
+      margin: 0 0 4px;
+      font-size: 30px;
+      line-height: 1.2;
+    }
+
+    .title-group p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .date-chip {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .theme-toggle {
+      min-width: 108px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .composer {
+      position: sticky;
+      top: 18px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2 {
+      margin: 0 0 16px;
+      font-size: 20px;
+      line-height: 1.3;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+    }
+
+    .section-note {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .mood-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mood-btn,
+    .filter-btn {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      color: var(--text);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .mood-btn:hover,
+    .filter-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+
+    .mood-btn.active,
+    .filter-btn.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .mood-btn {
+      min-height: 48px;
+      font-weight: 700;
+    }
+
+    .mood-btn[data-mood="happy"]:not(.active) {
+      background: var(--happy);
+      border-color: var(--happy-line);
+    }
+
+    .mood-btn[data-mood="sad"]:not(.active) {
+      background: var(--sad);
+      border-color: var(--sad-line);
+    }
+
+    .mood-btn[data-mood="angry"]:not(.active) {
+      background: var(--angry);
+      border-color: var(--angry-line);
+    }
+
+    .mood-btn[data-mood="calm"]:not(.active) {
+      background: var(--calm);
+      border-color: var(--calm-line);
+    }
+
+    .input-wrap {
+      display: grid;
+      gap: 8px;
+    }
+
+    .note-input {
+      width: 100%;
+      min-height: 104px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      line-height: 1.6;
+    }
+
+    .note-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.14);
+    }
+
+    .input-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .char-count {
+      white-space: nowrap;
+    }
+
+    .char-count.warning {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .publish-btn {
+      width: 100%;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      transition: background 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .publish-btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .publish-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      transform: none;
+    }
+
+    .toolbar {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat-item {
+      min-height: 108px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-item::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 5px;
+      background: var(--primary);
+    }
+
+    .stat-item.all {
+      background: var(--surface-strong);
+    }
+
+    .stat-item.happy {
+      background: var(--happy);
+    }
+
+    .stat-item.sad {
+      background: var(--sad);
+    }
+
+    .stat-item.angry {
+      background: var(--angry);
+    }
+
+    .stat-item.calm {
+      background: var(--calm);
+    }
+
+    .stat-item.happy::before {
+      background: var(--happy-line);
+    }
+
+    .stat-item.sad::before {
+      background: var(--sad-line);
+    }
+
+    .stat-item.angry::before {
+      background: var(--angry-line);
+    }
+
+    .stat-item.calm::before {
+      background: var(--calm-line);
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stat-icon {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stat-value {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .wall-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .wall-header h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+    }
+
+    .wall-count {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .note-card {
+      min-height: 164px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .note-card.happy {
+      background: var(--happy);
+      border-color: var(--happy-line);
+    }
+
+    .note-card.sad {
+      background: var(--sad);
+      border-color: var(--sad-line);
+    }
+
+    .note-card.angry {
+      background: var(--angry);
+      border-color: var(--angry-line);
+    }
+
+    .note-card.calm {
+      background: var(--calm);
+      border-color: var(--calm-line);
+    }
+
+    .note-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mood-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+    }
+
+    .emoji {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .delete-btn {
+      width: 32px;
+      height: 32px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--danger);
+      font-size: 18px;
+      line-height: 1;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .delete-btn:hover {
+      transform: scale(1.05);
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .note-text {
+      margin: 0;
+      flex: 1;
+      line-height: 1.7;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .note-time {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 42px 16px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--surface);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      background: #18212f;
+      color: #ffffff;
+      box-shadow: var(--shadow);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 860px) {
+      .composer {
+        position: static;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page {
+        width: min(100% - 24px, 1120px);
+        padding-top: 20px;
+      }
+
+      .topbar,
+      .wall-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .brand {
+        align-items: flex-start;
+      }
+
+      .title-group h1 {
+        font-size: 26px;
+      }
+
+      .mood-options,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .theme-toggle {
+        width: 100%;
+      }
+
+      .top-actions {
+        width: 100%;
+      }
+
+      .date-chip {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🌿</div>
+        <div class="title-group">
+          <h1>心情便签墙</h1>
+          <p>今日心情总览</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="date-chip" id="todayText"></span>
+        <button class="theme-toggle" id="themeToggle" type="button">暗色模式</button>
+      </div>
+    </header>
+
+    <section class="layout">
+      <aside class="panel composer">
+        <div class="section-title">
+          <h2>发布心情</h2>
+          <span class="section-note">今日记录</span>
+        </div>
+
+        <div class="mood-options" id="moodOptions">
+          <button class="mood-btn active" type="button" data-mood="happy">😊 开心</button>
+          <button class="mood-btn" type="button" data-mood="sad">😢 难过</button>
+          <button class="mood-btn" type="button" data-mood="angry">😡 愤怒</button>
+          <button class="mood-btn" type="button" data-mood="calm">😌 平静</button>
+        </div>
+
+        <div class="input-wrap">
+          <textarea
+            class="note-input"
+            id="noteInput"
+            maxlength="50"
+            placeholder="写下一句话，最多 50 字"
+          ></textarea>
+          <div class="input-meta">
+            <span id="selectedMoodText">当前：😊 开心</span>
+            <span class="char-count" id="charCount">还可输入 50 字</span>
+          </div>
+        </div>
+
+        <button class="publish-btn" id="publishBtn" type="button">发布到墙上</button>
+      </aside>
+
+      <section>
+        <div class="toolbar">
+          <div class="panel">
+            <div class="section-title">
+              <h2>统计面板</h2>
+              <span class="section-note">本地保存</span>
+            </div>
+            <div class="stats" id="statsPanel"></div>
+          </div>
+
+          <div class="panel">
+            <div class="section-title">
+              <h2>情绪筛选</h2>
+              <span class="section-note">快速回顾</span>
+            </div>
+            <div class="filters" id="filterOptions">
+              <button class="filter-btn active" type="button" data-filter="all">全部</button>
+              <button class="filter-btn" type="button" data-filter="happy">😊 开心</button>
+              <button class="filter-btn" type="button" data-filter="sad">😢 难过</button>
+              <button class="filter-btn" type="button" data-filter="angry">😡 愤怒</button>
+              <button class="filter-btn" type="button" data-filter="calm">😌 平静</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="wall-header">
+          <h2>便签墙</h2>
+          <span class="wall-count" id="wallCount">共 0 条</span>
+        </div>
+        <div class="notes-grid" id="notesGrid"></div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 情绪配置统一放在这里，后续扩展情绪时只需要改这一处。
+    const moods = {
+      happy: { name: "开心", emoji: "😊" },
+      sad: { name: "难过", emoji: "😢" },
+      angry: { name: "愤怒", emoji: "😡" },
+      calm: { name: "平静", emoji: "😌" }
+    };
+
+    const STORAGE_KEY = "mood_board_notes";
+    const THEME_KEY = "mood_board_theme";
+
+    const moodOptions = document.getElementById("moodOptions");
+    const filterOptions = document.getElementById("filterOptions");
+    const selectedMoodText = document.getElementById("selectedMoodText");
+    const noteInput = document.getElementById("noteInput");
+    const charCount = document.getElementById("charCount");
+    const publishBtn = document.getElementById("publishBtn");
+    const notesGrid = document.getElementById("notesGrid");
+    const wallCount = document.getElementById("wallCount");
+    const statsPanel = document.getElementById("statsPanel");
+    const themeToggle = document.getElementById("themeToggle");
+    const todayText = document.getElementById("todayText");
+    const toast = document.getElementById("toast");
+
+    let selectedMood = "happy";
+    let activeFilter = "all";
+    let notes = loadNotes();
+
+    initTheme();
+    renderToday();
+    render();
+    updateCharCount();
+
+    moodOptions.addEventListener("click", (event) => {
+      const button = event.target.closest(".mood-btn");
+      if (!button) return;
+
+      selectedMood = button.dataset.mood;
+      document.querySelectorAll(".mood-btn").forEach((item) => {
+        item.classList.toggle("active", item.dataset.mood === selectedMood);
+      });
+      selectedMoodText.textContent = `当前：${moods[selectedMood].emoji} ${moods[selectedMood].name}`;
+    });
+
+    filterOptions.addEventListener("click", (event) => {
+      const button = event.target.closest(".filter-btn");
+      if (!button) return;
+
+      setActiveFilter(button.dataset.filter);
+      renderNotes();
+    });
+
+    noteInput.addEventListener("input", updateCharCount);
+    publishBtn.addEventListener("click", addNote);
+
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      const isDark = document.body.classList.contains("dark");
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+      themeToggle.textContent = isDark ? "浅色模式" : "暗色模式";
+    });
+
+    notesGrid.addEventListener("click", (event) => {
+      const button = event.target.closest(".delete-btn");
+      if (!button) return;
+
+      // 根据 id 删除便签，并同步写入 localStorage。
+      const noteId = button.dataset.id;
+      notes = notes.filter((note) => note.id !== noteId);
+      saveNotes();
+      render();
+      showToast("便签已删除");
+    });
+
+    function addNote() {
+      const text = noteInput.value.trim();
+
+      if (!text) {
+        showToast("请先写下一句话");
+        noteInput.focus();
+        return;
+      }
+
+      if (text.length > 50) {
+        showToast("内容不能超过 50 字");
+        return;
+      }
+
+      const newNote = {
+        id: String(Date.now()) + Math.random().toString(16).slice(2),
+        mood: selectedMood,
+        emoji: moods[selectedMood].emoji,
+        moodName: moods[selectedMood].name,
+        text,
+        createdAt: new Date().toISOString()
+      };
+
+      notes.unshift(newNote);
+      saveNotes();
+      noteInput.value = "";
+      updateCharCount();
+
+      // 如果当前筛选和新便签情绪不一致，自动回到全部，确保发布后马上可见。
+      if (activeFilter !== "all" && activeFilter !== selectedMood) {
+        setActiveFilter("all");
+      }
+
+      render();
+      showToast("发布成功");
+    }
+
+    function setActiveFilter(filter) {
+      activeFilter = filter;
+      document.querySelectorAll(".filter-btn").forEach((item) => {
+        item.classList.toggle("active", item.dataset.filter === activeFilter);
+      });
+    }
+
+    function render() {
+      renderStats();
+      renderNotes();
+    }
+
+    function renderStats() {
+      const total = notes.length;
+      const moodKeys = Object.keys(moods);
+
+      const statItems = [
+        { key: "all", label: "总便签数量", icon: "📝", value: total },
+        ...moodKeys.map((key) => ({
+          key,
+          label: `${moods[key].name}数量`,
+          icon: moods[key].emoji,
+          value: notes.filter((note) => note.mood === key).length
+        }))
+      ];
+
+      statsPanel.innerHTML = statItems.map((item) => `
+        <div class="stat-item ${item.key}">
+          <div class="stat-top">
+            <span class="stat-label">${item.label}</span>
+            <span class="stat-icon">${item.icon}</span>
+          </div>
+          <strong class="stat-value">${item.value}</strong>
+        </div>
+      `).join("");
+    }
+
+    function renderNotes() {
+      const visibleNotes = activeFilter === "all"
+        ? notes
+        : notes.filter((note) => note.mood === activeFilter);
+
+      wallCount.textContent = activeFilter === "all"
+        ? `共 ${visibleNotes.length} 条`
+        : `${moods[activeFilter].name} ${visibleNotes.length} 条`;
+
+      if (visibleNotes.length === 0) {
+        notesGrid.innerHTML = `
+          <div class="empty-state">
+            暂时没有便签，写下第一条心情吧。
+          </div>
+        `;
+        return;
+      }
+
+      notesGrid.innerHTML = visibleNotes.map((note) => {
+        const mood = moods[note.mood] || { name: note.moodName || "未知", emoji: note.emoji || "📝" };
+        return `
+          <article class="note-card ${note.mood}">
+            <div class="note-head">
+              <span class="mood-tag">
+                <span class="emoji">${mood.emoji}</span>
+                ${mood.name}
+              </span>
+              <button class="delete-btn" type="button" data-id="${note.id}" title="删除便签">×</button>
+            </div>
+            <p class="note-text">${escapeHTML(note.text)}</p>
+            <time class="note-time">${formatTime(note.createdAt)}</time>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function updateCharCount() {
+      const length = noteInput.value.length;
+      const remaining = 50 - length;
+      charCount.textContent = `还可输入 ${remaining} 字`;
+      charCount.classList.toggle("warning", remaining <= 5);
+      publishBtn.disabled = noteInput.value.trim().length === 0 || length > 50;
+    }
+
+    function loadNotes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (error) {
+        console.warn("读取本地数据失败：", error);
+        return [];
+      }
+    }
+
+    function saveNotes() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+    }
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === "dark") {
+        document.body.classList.add("dark");
+        themeToggle.textContent = "浅色模式";
+      }
+    }
+
+    function renderToday() {
+      todayText.textContent = new Date().toLocaleDateString("zh-CN", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        weekday: "long"
+      });
+    }
+
+    function formatTime(isoString) {
+      const date = new Date(isoString);
+      return date.toLocaleString("zh-CN", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    // 转义用户输入，避免把输入内容当作 HTML 执行。
+    function escapeHTML(text) {
+      return text
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.add("show");
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 1800);
+    }
+  </script>
+</body>
+</html>
